@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
-# Day 2B observation checks for the Wazuh detection lab: what Wazuh alerted on
+# Attack observation checks for the Wazuh detection lab: what Wazuh alerted on
 # for an agent in a test window, how that compares with the written prediction,
 # and whether a test left anything behind on the victim.
 #
 # Usage:
-#   checks/day2b.sh obs <label> <agent> <start-epoch> <end-epoch>
+#   checks/check_attacks.sh obs <label> <agent> <start-epoch> <end-epoch>
 #       Lists every distinct alert (rule id, level, description, MITRE ids,
 #       groups, Suricata signature) for <agent> between start and end + 60 s,
 #       the latency of the first non-noise alert, then "FIRED n=<count>" or
 #       "MISSED n=0". Known idle noise (NOISE below) is listed but not counted,
 #       unless the prediction for <label> names that rule id.
-#   checks/day2b.sh expect <label> [obs-file] [predictions-file...]
-#       Compares an obs result (default runs/day2b-<label>.txt) with the
-#       prediction for <label> (default runs/day2b-predictions.txt and
-#       runs/day2b-predictions-2.txt). Prints MATCH or MISMATCH with both sides.
+#   checks/check_attacks.sh expect <label> [obs-file] [predictions-file...]
+#       Compares an obs result (default runs/baseline-<label>.txt) with the
+#       prediction for <label> (default runs/baseline-predictions.txt and
+#       runs/baseline-predictions-2.txt). Prints MATCH or MISMATCH with both sides.
 #       MATCH means the verdicts agree and, for FIRED, every predicted rule id
 #       was observed outside the noise list.
-#   checks/day2b.sh clean [host]
+#   checks/check_attacks.sh clean [host]
 #       Asserts no test leftovers on the victim (default lab-victim): user
 #       labtest, its crontab, /etc/cron.d/labtest, /etc/labtest-* files, and
 #       /etc/hosts and the syscheck /etc entry against the values recorded in
-#       runs/day2b-hosts-sha.txt and runs/day2b-syscheck-etc.txt (each skipped,
+#       runs/baseline-hosts-sha.txt and runs/baseline-syscheck-etc.txt (each skipped,
 #       and reported as such, until it is recorded).
 #
 # Account, project, and IP values are never printed.
@@ -66,7 +66,7 @@ rssh() {
 # Print the prediction line for a label from the predictions files.
 pred_line() {
   local label="$1"; shift
-  [ $# -gt 0 ] || set -- "$REPO/runs/day2b-predictions.txt" "$REPO/runs/day2b-predictions-2.txt"
+  [ $# -gt 0 ] || set -- "$REPO/runs/baseline-predictions.txt" "$REPO/runs/baseline-predictions-2.txt"
   cat "$@" 2>/dev/null | grep -E "^$label \|" | tail -1
 }
 
@@ -127,7 +127,7 @@ print(\"COUNT=%d\" % n)
 }
 
 expect() {
-  local label="$1" file="${2:-$REPO/runs/day2b-$1.txt}"; shift; [ $# -gt 0 ] && shift
+  local label="$1" file="${2:-$REPO/runs/baseline-$1.txt}"; shift; [ $# -gt 0 ] && shift
   local p pv prules ov orules missing="" r
   p="$(pred_line "$label" "$@")"
   [ -n "$p" ] || { fail EXPECT "$label no prediction found"; return; }
@@ -161,8 +161,8 @@ echo "ETC=$(sudo grep -E "<directories[^>]*>[^<]*/etc(,|<)" /var/ossec/etc/ossec
   [ "$(sed -n 's/^CROND=//p' <<<"$out")" = absent ] || bad="$bad cron.d/labtest"
   [ "$(sed -n 's/^ETCFILES=//p' <<<"$out")" = 0 ] || bad="$bad etc_labtest_files=$(sed -n 's/^ETCFILES=//p' <<<"$out")"
   hosts="$(sed -n 's/^HOSTS=//p' <<<"$out")"; etc="$(sed -n 's/^ETC=//p' <<<"$out")"
-  want_hosts="$(cut -d' ' -f1 "$REPO/runs/day2b-hosts-sha.txt" 2>/dev/null)"
-  want_etc="$(cat "$REPO/runs/day2b-syscheck-etc.txt" 2>/dev/null)"
+  want_hosts="$(cut -d' ' -f1 "$REPO/runs/baseline-hosts-sha.txt" 2>/dev/null)"
+  want_etc="$(cat "$REPO/runs/baseline-syscheck-etc.txt" 2>/dev/null)"
   local hs="hosts=not_recorded_yet" es="syscheck_etc=not_recorded_yet"
   if [ -n "$want_hosts" ]; then hs="hosts=match"; [ "$hosts" = "$want_hosts" ] || { hs="hosts=differs"; bad="$bad hosts_sha"; }; fi
   if [ -n "$want_etc" ]; then es="syscheck_etc=match"; [ "$etc" = "$want_etc" ] || { es="syscheck_etc=differs"; bad="$bad syscheck_etc"; }; fi

@@ -5,7 +5,7 @@
 
 <!--
   Custom detection rules for the Wazuh detection lab, ids 100100-100299.
-  Tests: tests/rules/*.cases and checks/day3.sh. Limits: docs/custom-rules.md.
+  Tests: tests/rules/*.cases and checks/check_rules.sh. Limits: docs/custom-rules.md.
 -->
 <group name="local,custom,">
 

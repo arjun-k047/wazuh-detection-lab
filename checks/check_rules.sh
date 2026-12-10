@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Day 3 checks for the custom Wazuh rules in rules/local_rules.xml.
+# Checks for the custom Wazuh rules in rules/local_rules.xml.
 #
 # Usage:
-#   checks/day3.sh c1 [rules-file]
+#   checks/check_rules.sh c1 [rules-file]
 #       Static check: the file parses as XML, every rule id is unique and in
 #       100100-100299, every rule has a description, and every ATT&CK id named
 #       in a description is listed in that rule's <mitre>. Rules 100130, 100131
 #       and 100200 must exist as children of 86601 with their expected level and
 #       ATT&CK ids.
-#   checks/day3.sh c2 <r1..r7> [rules-file]
+#   checks/check_rules.sh c2 <r1..r7> [rules-file]
 #       Unit cases from tests/rules/<rule>.cases through wazuh-logtest on the
 #       server. Positive cases must give the expected rule id, level and MITRE
 #       ids ("none" for a rule without <mitre>); benign cases must give the
@@ -16,7 +16,7 @@
 #       local_rules.xml for the run (wazuh-logtest loads rules per session; the
 #       manager is not restarted) and the repo file is put back afterwards.
 #       Live-only cases are reported as SKIP.
-#   checks/day3.sh c3 <r1..r7> [expected-id]
+#   checks/check_rules.sh c3 <r1..r7> [expected-id]
 #       Live test: the positive action, then the benign action(s) at least 60 s
 #       later (r5 90 s, r6 150 s: the Suricata threshold window plus 30 s). R1-R4
 #       act on the victim; R5 and R6 act from lab-attacker; R7 runs a temporary
@@ -28,11 +28,11 @@
 #       it (R5/R6 benign: 100130 and 100131; R7 positive: 100200). R7 also needs,
 #       in its window, a 86601 alert for each of the two Go user-agent signatures
 #       (data.alert.signature) that 100200 covers.
-#   checks/day3.sh c4 [rules-file]
+#   checks/check_rules.sh c4 [rules-file]
 #       The rules file's sha256 equals the server's local_rules.xml, the manager
 #       is active and wazuh-analysisd -t exits 0.
-#   checks/day3.sh c5
-#       No test leftovers on the victim (checks/day2b.sh clean) or on
+#   checks/check_rules.sh c5
+#       No test leftovers on the victim (checks/check_attacks.sh clean) or on
 #       lab-attacker (no http.server process, /tmp/lab-http absent or empty).
 #
 # Account, project and IP values are never printed.
@@ -215,7 +215,7 @@ c3() {
     r4)
       hosts_sha="$(rssh "$VICTIM" "sha256sum /etc/hosts | cut -d' ' -f1")"
       echo "C3   hosts_sha256_before=$hosts_sha"
-      run positive pos "echo '# labtest-day3a marker' | sudo tee -a /etc/hosts" "sudo sed -i '/^# labtest-day3a marker\$/d' /etc/hosts"
+      run positive pos "echo '# labtest-hosts marker' | sudo tee -a /etc/hosts" "sudo sed -i '/^# labtest-hosts marker\$/d' /etc/hosts"
       wait_since "$LAST_START" 60
       run benign ben "echo '# labtest' | sudo tee -a /etc/labtest-benign.conf" "sudo rm -f /etc/labtest-benign.conf"
       local after; after="$(rssh "$VICTIM" "sha256sum /etc/hosts | cut -d' ' -f1")"
@@ -308,7 +308,7 @@ sudo /var/ossec/bin/wazuh-analysisd -t >/dev/null 2>&1; echo "TEST=$?"')"
 }
 
 c5() {
-  "$REPO/checks/day2b.sh" clean | grep -v '^SUMMARY' | sed 's/^CLEAN /C5 /'; [ "${PIPESTATUS[0]}" -eq 0 ] || FAILS=$((FAILS + 1))
+  "$REPO/checks/check_attacks.sh" clean | grep -v '^SUMMARY' | sed 's/^CLEAN /C5 /'; [ "${PIPESTATUS[0]}" -eq 0 ] || FAILS=$((FAILS + 1))
   local out p f
   out="$(rssh "$ATTACKER" 'echo "PROCS=$(pgrep -fc "[h]ttp\.server")"; echo "FILES=$(find /tmp/lab-http -mindepth 1 2>/dev/null | wc -l)"')"
   p="$(sed -n 's/^PROCS=//p' <<<"$out")"; f="$(sed -n 's/^FILES=//p' <<<"$out")"

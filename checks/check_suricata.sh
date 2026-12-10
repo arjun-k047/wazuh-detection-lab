@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Day 2 checks for the Wazuh detection lab: HTTPS apt sources, the attacker VM,
+# Suricata checks for the Wazuh detection lab: HTTPS apt sources, the attacker VM,
 # Suricata on the victim, the agent's eve.json input, and Suricata alerts on the
 # Wazuh server.
 #
 # Usage:
-#   checks/day2.sh all                 run every check with default targets
-#   checks/day2.sh <function> [args]   run one check (b1..b5), e.g. checks/day2.sh b2 no-such-vm
+#   checks/check_suricata.sh all                 run every check with default targets
+#   checks/check_suricata.sh <function> [args]   run one check (b1..b5), e.g. checks/check_suricata.sh b2 no-such-vm
 #
 #   b1 [hosts...]                      default: wazuh-server lab-victim lab-attacker
 #   b2 [attacker]                      default: lab-attacker

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Day 1 checks for the Wazuh detection lab.
+# Infrastructure checks for the Wazuh detection lab: account, VMs, firewall,
+# Cloud NAT, Wazuh services, agent, package holds, sshd alert and repository hygiene.
 #
 # Usage:
-#   checks/day1.sh all                 run every check with default targets
-#   checks/day1.sh <function> [args]   run one check (a1..a11), e.g. checks/day1.sh a4 no-such-vm lab-victim
+#   checks/check_infra.sh all                 run every check with default targets
+#   checks/check_infra.sh <function> [args]   run one check (a1..a11), e.g. checks/check_infra.sh a4 no-such-vm lab-victim
 #
 # Each check prints one line: "<ID> PASS|FAIL <detail>". The script exits
 # non-zero when any check fails. Account, project, and IP values are never
