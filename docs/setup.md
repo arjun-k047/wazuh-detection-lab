@@ -4,8 +4,8 @@ This note describes how the lab is built: one Wazuh all-in-one server, one Ubunt
 
 ## Design
 
-- **No external IPs on VMs.** The organization policy `constraints/compute.vmExternalIpAccess` forbids external IP addresses on VM instances. Both VMs are created with `--no-address`.
-- **Outbound internet through Cloud NAT.** The VMs reach package repositories through a Cloud Router (`lab-router`) and Cloud NAT gateway (`lab-nat`) in `asia-south1`. NAT allows outbound connections only. Nothing on the internet can open a connection to the VMs.
+- **No external IPs on VMs.** The organization policy `constraints/compute.vmExternalIpAccess` forbids external IP addresses on VM instances. All three VMs (`wazuh-server`, `lab-victim` and `lab-attacker`) are created with `--no-address`.
+- **Outbound internet through Cloud NAT.** All three VMs reach package repositories through a Cloud Router (`lab-router`) and Cloud NAT gateway (`lab-nat`) in `asia-south1`. NAT allows outbound connections only. Nothing on the internet can open a connection to the VMs.
 - **Access only through IAP.** Administrative SSH goes through Identity-Aware Proxy TCP forwarding (`gcloud compute ssh --tunnel-through-iap`). The only SSH firewall rule admits Google's IAP range. The default `default-allow-ssh` rule is deleted.
 - **Auto-shutdown.** Each VM has a startup script that powers it off 300 minutes after boot. This limits cost if a session is left running.
 
@@ -167,7 +167,7 @@ Source: https://documentation.wazuh.com/current/proof-of-concept-guide/integrate
 
 ### First scan result
 
-`sudo nmap -sS -p 1-1000 -T4 <victim internal address>` from `lab-attacker`, run twice (before and after the `EXTERNAL_NET` change), produced no Suricata alert and therefore no Wazuh alert. Suricata captured the scan (about 1,000 SYN packets and 1,000 closed flows per run in `eve.json` and `stats.log`), and the agent-to-server path works: the server holds alerts in the `suricata` group for `lab-victim` (rule 86601, level 3; 9 right after the scans, 12 at the end of the session), from `ET USER_AGENTS Go HTTP Client User-Agent` and `ET INFO Go-http-client User-Agent Observed Outbound`. The cause is the ruleset: the ET Open `ET SCAN NMAP -sS window ...` signatures are commented out as published (10 of 21 nmap scan rules are enabled, none for `-sS`). They were enabled as described in the next section.
+`sudo nmap -sS -p 1-1000 -T4 <victim internal address>` from `lab-attacker`, run twice (before and after the `EXTERNAL_NET` change), produced no Suricata alert and therefore no Wazuh alert. Suricata captured the scan (about 1,000 SYN packets and 1,000 closed flows per run in `eve.json` and `stats.log`), and the agent-to-server path works: the server holds alerts in the `suricata` group for `lab-victim` (rule 86601, level 3), from `ET USER_AGENTS Go HTTP Client User-Agent` and `ET INFO Go-http-client User-Agent Observed Outbound`. The cause is the ruleset: the ET Open `ET SCAN NMAP -sS window ...` signatures are commented out as published (10 of 21 nmap scan rules are enabled, none for `-sS`). They were enabled as described in the next section.
 
 ### nmap SYN scan signatures
 
@@ -193,13 +193,13 @@ The entry lists three paths, so all three are monitored in real time.
 
 ## Custom rules deployment
 
-`rules/local_rules.xml` replaces `/var/ossec/etc/rules/local_rules.xml` on `wazuh-server`. The file is sent base64-encoded over IAP SSH, owner and mode are set to `root:wazuh` and `660`, the configuration is tested with `wazuh-analysisd -t`, and the manager is restarted only if the test passes:
+`rules/local_rules.xml` replaces `/var/ossec/etc/rules/local_rules.xml` on `wazuh-server`. The file is sent base64-encoded over IAP SSH, owner and group are set to `wazuh:wazuh` and the mode to `660`, the configuration is tested with `wazuh-analysisd -t`, and the manager is restarted only if the test passes:
 
 ```bash
 B64="$(base64 -w0 rules/local_rules.xml)"
 gcloud compute ssh wazuh-server --zone=$ZONE --tunnel-through-iap --command="echo $B64 | base64 -d \
   | sudo tee /var/ossec/etc/rules/local_rules.xml >/dev/null \
-  && sudo chown root:wazuh /var/ossec/etc/rules/local_rules.xml \
+  && sudo chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml \
   && sudo chmod 660 /var/ossec/etc/rules/local_rules.xml \
   && sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager"
 ```

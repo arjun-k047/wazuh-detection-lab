@@ -95,6 +95,15 @@ Alert evidence for each report is in [reports/evidence/](reports/evidence/).
    - [checks/check_rules.sh](checks/check_rules.sh) `c1` to `c5`: static rule checks, unit cases through `wazuh-logtest`, live tests, deployed-file hash, leftovers.
    - [checks/triage.sh](checks/triage.sh): triage report fields and evidence files.
 
+   The leftover check (`check_attacks.sh clean`, also run by `check_rules.sh c5`)
+   compares the victim's `/etc/hosts` hash and syscheck `/etc` entry with
+   `runs/baseline-hosts-sha.txt` and `runs/baseline-syscheck-etc.txt`, which are
+   not in the repository: after setup and before the first test, save the output
+   of `sha256sum /etc/hosts` and of
+   `sudo grep -E '<directories[^>]*>[^<]*/etc(,|<)' /var/ossec/etc/ossec.conf | sed 's/^[[:space:]]*//'`
+   on `lab-victim` to those two files (until then both comparisons are reported as
+   not recorded).
+
 Teardown: stop the three VMs after each session; at the end delete the VMs,
 `lab-nat`, `lab-router` and the project SSH key ([docs/setup.md](docs/setup.md#teardown)).
 
@@ -102,8 +111,8 @@ Teardown: stop the three VMs after each session; at the end delete the VMs,
 
 - The rules were tested only against the lab's own traffic: one victim, one
   attacker in the same VPC, and the actions listed in the docs.
-- The live tests ran once per rule; the clocks of the VMs were not compared, so
-  latencies under a second are given as "under 1 s".
+- Each published latency comes from a single recorded live run, and the VM
+  clocks were not compared, so latencies under a second are given as "under 1 s".
 - 100120 and 100121 depend on real-time FIM on `/etc`, and 100120 also fires on
   package upgrades that write `*.dpkg-new` files under `/etc/init.d`.
 - 100200 also silences a malicious Go client that uses the default user agent

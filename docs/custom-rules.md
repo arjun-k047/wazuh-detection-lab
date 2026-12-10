@@ -49,7 +49,7 @@ Persistence paths for 100120: `/etc/cron.d`, `/etc/cron.daily`,
 decoded `file` field, which the alert stores as `syscheck.path`.
 
 Latency is the alert timestamp on the server minus the action's start time on
-the victim (or on `lab-attacker` for 100130 and 100131), from the final live run
+the victim (or on `lab-attacker` for 100130 and 100131), from one recorded live run
 of each rule. The clocks were not compared, so values under a second are given
 as "under 1 s".
 
