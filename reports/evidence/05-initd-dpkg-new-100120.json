@@ -1,0 +1,185 @@
+[
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "decoder": {
+      "name": "syscheck_new_entry"
+    },
+    "full_log": "File '/etc/init.d/dbus.dpkg-new' added\nMode: realtime\n",
+    "id": "1796902950.358166",
+    "location": "syscheck",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "rule": {
+      "description": "File added or modified on a persistence path: /etc/init.d/dbus.dpkg-new.",
+      "firedtimes": 1,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100120",
+      "level": 10,
+      "mail": false,
+      "mitre": {
+        "id": [
+          "T1053.003",
+          "T1543.002",
+          "T1037.004"
+        ],
+        "tactic": [
+          "Execution",
+          "Persistence",
+          "Privilege Escalation"
+        ],
+        "technique": [
+          "Cron",
+          "Systemd Service",
+          "RC Scripts"
+        ]
+      }
+    },
+    "syscheck": {
+      "event": "added",
+      "gid_after": "0",
+      "gname_after": "root",
+      "inode_after": 23978,
+      "md5_after": "d78b20b35de983cf6f1475dcf8cb21a1",
+      "mode": "realtime",
+      "mtime_after": "2023-12-05T15:36:45",
+      "path": "/etc/init.d/dbus.dpkg-new",
+      "perm_after": "rwxr-xr-x",
+      "sha1_after": "c9448eca3f0fd0bb3e1be08ad23c58a4e6f86181",
+      "sha256_after": "b57e37d15a1f9cffc56ac1912fc3e12e5824eee971ee50562c0f978caaf3a27a",
+      "size_after": "3152",
+      "uid_after": "0",
+      "uname_after": "root"
+    },
+    "timestamp": "2026-12-10T11:42:30.609+0000"
+  },
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "decoder": {
+      "name": "syscheck_new_entry"
+    },
+    "full_log": "File '/etc/init.d/iscsid.dpkg-new' added\nMode: realtime\n",
+    "id": "1796903211.430799",
+    "location": "syscheck",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "rule": {
+      "description": "File added or modified on a persistence path: /etc/init.d/iscsid.dpkg-new.",
+      "firedtimes": 2,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100120",
+      "level": 10,
+      "mail": false,
+      "mitre": {
+        "id": [
+          "T1053.003",
+          "T1543.002",
+          "T1037.004"
+        ],
+        "tactic": [
+          "Execution",
+          "Persistence",
+          "Privilege Escalation"
+        ],
+        "technique": [
+          "Cron",
+          "Systemd Service",
+          "RC Scripts"
+        ]
+      }
+    },
+    "syscheck": {
+      "event": "added",
+      "gid_after": "0",
+      "gname_after": "root",
+      "inode_after": 32660,
+      "md5_after": "5caf8e540bc524549b0da933b0ff81af",
+      "mode": "realtime",
+      "mtime_after": "2026-07-03T09:01:52",
+      "path": "/etc/init.d/iscsid.dpkg-new",
+      "perm_after": "rwxr-xr-x",
+      "sha1_after": "31bc2d074a29c30235ecdca7ec64ea20ea1cd828",
+      "sha256_after": "6ee7a00baeb28ec32e4646456d214eb1cd7f7b0c1e4f415e25301c020e901792",
+      "size_after": "1511",
+      "uid_after": "0",
+      "uname_after": "root"
+    },
+    "timestamp": "2026-12-10T11:46:51.726+0000"
+  },
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "decoder": {
+      "name": "syscheck_new_entry"
+    },
+    "full_log": "File '/etc/init.d/open-iscsi.dpkg-new' added\nMode: realtime\n",
+    "id": "1796903211.431359",
+    "location": "syscheck",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "rule": {
+      "description": "File added or modified on a persistence path: /etc/init.d/open-iscsi.dpkg-new.",
+      "firedtimes": 3,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100120",
+      "level": 10,
+      "mail": false,
+      "mitre": {
+        "id": [
+          "T1053.003",
+          "T1543.002",
+          "T1037.004"
+        ],
+        "tactic": [
+          "Execution",
+          "Persistence",
+          "Privilege Escalation"
+        ],
+        "technique": [
+          "Cron",
+          "Systemd Service",
+          "RC Scripts"
+        ]
+      }
+    },
+    "syscheck": {
+      "event": "added",
+      "gid_after": "0",
+      "gname_after": "root",
+      "inode_after": 32884,
+      "md5_after": "398d426da67e67934f89f81b8dcdccfc",
+      "mode": "realtime",
+      "mtime_after": "2026-07-03T09:01:52",
+      "path": "/etc/init.d/open-iscsi.dpkg-new",
+      "perm_after": "rwxr-xr-x",
+      "sha1_after": "8429410838982817a0ed84b7d69136e5702faf8a",
+      "sha256_after": "5b7fc2aeace1fdfb90fd80be324660ae7e7cd36cc2e454a3599e9c4899739b8f",
+      "size_after": "2472",
+      "uid_after": "0",
+      "uname_after": "root"
+    },
+    "timestamp": "2026-12-10T11:46:51.732+0000"
+  }
+]

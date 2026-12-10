@@ -1,0 +1,29 @@
+2026-12-09T15:09:10.911+0000 | 5402 | 3 | Successful sudo to ROOT executed. | Dec 09 15:09:09 lab-victim sudo[2798]:    labadmin : PWD=/home/labadmin ; USER=root ; COMMAND=/usr/bin/test -e /var/spool/cron/crontabs/labtest
+2026-12-09T15:09:10.912+0000 | 5501 | 3 | PAM: Login session opened. | Dec 09 15:09:09 lab-victim sudo[2798]: pam_unix(sudo:session): session opened for user root(uid=0) by labadmin(uid=1001)
+2026-12-09T15:09:10.914+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:09:09 lab-victim sudo[2798]: pam_unix(sudo:session): session closed for user root
+2026-12-09T15:09:10.916+0000 | 5402 | 3 | Successful sudo to ROOT executed. | Dec 09 15:09:09 lab-victim sudo[2808]:    labadmin : PWD=/home/labadmin ; USER=root ; COMMAND=/usr/bin/grep -E <directories[^>]*>[^<]*/etc(,|<) /var/ossec/etc/ossec.conf
+2026-12-09T15:09:10.918+0000 | 5501 | 3 | PAM: Login session opened. | Dec 09 15:09:09 lab-victim sudo[2808]: pam_unix(sudo:session): session opened for user root(uid=0) by labadmin(uid=1001)
+2026-12-09T15:09:10.920+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:09:09 lab-victim sudo[2808]: pam_unix(sudo:session): session closed for user root
+2026-12-09T15:09:20.661+0000 | 86601 | 3 | Suricata: Alert - ET USER_AGENTS Go HTTP Client User-Agent | 
+2026-12-09T15:09:20.666+0000 | 86601 | 3 | Suricata: Alert - ET INFO Go-http-client User-Agent Observed Outbound | 
+2026-12-09T15:09:20.666+0000 | 86601 | 3 | Suricata: Alert - ET INFO Go-http-client User-Agent Observed Outbound | 
+2026-12-09T15:09:20.666+0000 | 86601 | 3 | Suricata: Alert - ET USER_AGENTS Go HTTP Client User-Agent | 
+2026-12-09T15:09:20.913+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:09:19 lab-victim sshd[2181]: pam_unix(sshd:session): session closed for user labadmin
+2026-12-09T15:09:26.662+0000 | 86601 | 3 | Suricata: Alert - ET INFO Go-http-client User-Agent Observed Outbound | 
+2026-12-09T15:09:26.662+0000 | 86601 | 3 | Suricata: Alert - ET USER_AGENTS Go HTTP Client User-Agent | 
+2026-12-09T15:09:44.916+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:09:43 lab-victim sshd[2254]: pam_unix(sshd:session): session closed for user labadmin
+2026-12-09T15:10:08.918+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:10:07 lab-victim sshd[2311]: pam_unix(sshd:session): session closed for user labadmin
+2026-12-09T15:10:32.921+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:10:31 lab-victim sshd[2372]: pam_unix(sshd:session): session closed for user labadmin
+2026-12-09T15:10:42.965+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:10:41 lab-victim sshd[2434]: pam_unix(sshd:session): session closed for user labadmin
+2026-12-09T15:10:50.926+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:10:50 lab-victim sshd[2498]: pam_unix(sshd:session): session closed for user labadmin
+2026-12-09T15:11:06.680+0000 | 86601 | 3 | Suricata: Alert - ET SCAN Potential SSH Scan | 
+2026-12-09T15:11:06.682+0000 | 86601 | 3 | Suricata: Alert - ET SCAN Potential SSH Scan OUTBOUND | 
+2026-12-09T15:11:06.926+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:05 lab-victim sshd[2849]: Invalid user baduser from 192.0.2.20 port 53066
+2026-12-09T15:11:06.928+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:06 lab-victim sshd[2851]: Invalid user baduser from 192.0.2.20 port 53080
+2026-12-09T15:11:06.932+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:06 lab-victim sshd[2853]: Invalid user baduser from 192.0.2.20 port 53088
+2026-12-09T15:11:06.936+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:06 lab-victim sshd[2855]: Invalid user baduser from 192.0.2.20 port 53098
+2026-12-09T15:11:06.941+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:06 lab-victim sshd[2857]: Invalid user baduser from 192.0.2.20 port 53114
+2026-12-09T15:11:06.945+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:06 lab-victim sshd[2861]: Invalid user baduser from 192.0.2.20 port 49378
+2026-12-09T15:11:08.926+0000 | 5710 | 5 | sshd: Attempt to login using a non-existent user | Dec 09 15:11:07 lab-victim sshd[2863]: Invalid user baduser from 192.0.2.20 port 49392
+2026-12-09T15:11:08.929+0000 | 5712 | 10 | sshd: brute force trying to get access to the system. Non existent user. | Dec 09 15:11:07 lab-victim sshd[2865]: Invalid user baduser from 192.0.2.20 port 49394
+2026-12-09T15:12:42.980+0000 | 5502 | 3 | PAM: Login session closed. | Dec 09 15:12:42 lab-victim sshd[2585]: pam_unix(sshd:session): session closed for user labadmin

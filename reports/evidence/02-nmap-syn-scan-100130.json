@@ -1,0 +1,88 @@
+[
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "data": {
+      "alert": {
+        "action": "allowed",
+        "category": "Attempted Information Leak",
+        "gid": "1",
+        "metadata": {
+          "confidence": [
+            "Low"
+          ],
+          "created_at": [
+            "2010_07_30"
+          ],
+          "signature_severity": [
+            "Informational"
+          ],
+          "updated_at": [
+            "2019_07_26"
+          ]
+        },
+        "rev": "3",
+        "severity": "2",
+        "signature": "ET SCAN NMAP -sS window 1024",
+        "signature_id": "2009582"
+      },
+      "dest_ip": "192.0.2.10",
+      "dest_port": "443",
+      "direction": "to_server",
+      "event_type": "alert",
+      "flow": {
+        "bytes_toclient": "0",
+        "bytes_toserver": "58",
+        "dest_ip": "192.0.2.10",
+        "dest_port": "443",
+        "pkts_toclient": "0",
+        "pkts_toserver": "1",
+        "src_ip": "192.0.2.20",
+        "src_port": "52649",
+        "start": "2026-12-10T12:10:44.028754+0000"
+      },
+      "flow_id": "1249401247558459.000000",
+      "in_iface": "ens4",
+      "pkt_src": "wire/pcap",
+      "proto": "TCP",
+      "src_ip": "192.0.2.20",
+      "src_port": "52649",
+      "timestamp": "2026-12-10T12:10:44.028754+0000"
+    },
+    "decoder": {
+      "name": "json"
+    },
+    "full_log": "{\"timestamp\":\"2026-12-10T12:10:44.028754+0000\",\"flow_id\":1249401247558459,\"in_iface\":\"ens4\",\"event_type\":\"alert\",\"src_ip\":\"192.0.2.20\",\"src_port\":52649,\"dest_ip\":\"192.0.2.10\",\"dest_port\":443,\"proto\":\"TCP\",\"pkt_src\":\"wire/pcap\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":2009582,\"rev\":3,\"signature\":\"ET SCAN NMAP -sS window 1024\",\"category\":\"Attempted Information Leak\",\"severity\":2,\"metadata\":{\"confidence\":[\"Low\"],\"created_at\":[\"2010_07_30\"],\"signature_severity\":[\"Informational\"],\"updated_at\":[\"2019_07_26\"]}},\"direction\":\"to_server\",\"flow\":{\"pkts_toserver\":1,\"pkts_toclient\":0,\"bytes_toserver\":58,\"bytes_toclient\":0,\"start\":\"2026-12-10T12:10:44.028754+0000\",\"src_ip\":\"192.0.2.20\",\"dest_ip\":\"192.0.2.10\",\"src_port\":52649,\"dest_port\":443}}",
+    "id": "1796904644.791420",
+    "location": "/var/log/suricata/eve.json",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "rule": {
+      "description": "Suricata: nmap SYN scan against the host: ET SCAN NMAP -sS window 1024.",
+      "firedtimes": 1,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100130",
+      "level": 8,
+      "mail": false,
+      "mitre": {
+        "id": [
+          "T1046"
+        ],
+        "tactic": [
+          "Discovery"
+        ],
+        "technique": [
+          "Network Service Discovery"
+        ]
+      }
+    },
+    "timestamp": "2026-12-10T12:10:44.187+0000"
+  }
+]

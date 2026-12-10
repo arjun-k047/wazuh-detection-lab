@@ -1,0 +1,46 @@
+[
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "decoder": {},
+    "full_log": "Dec 10 12:04:34 lab-victim crontab[13636]: (root) REPLACE (labtest)",
+    "id": "1796904274.711782",
+    "location": "journald",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "predecoder": {
+      "hostname": "lab-victim",
+      "program_name": "crontab",
+      "timestamp": "Dec 10 12:04:34"
+    },
+    "rule": {
+      "description": "Crontab replaced for non-root user.",
+      "firedtimes": 1,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100110",
+      "level": 8,
+      "mail": false,
+      "mitre": {
+        "id": [
+          "T1053.003"
+        ],
+        "tactic": [
+          "Execution",
+          "Persistence",
+          "Privilege Escalation"
+        ],
+        "technique": [
+          "Cron"
+        ]
+      }
+    },
+    "timestamp": "2026-12-10T12:04:34.608+0000"
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "data": {
+      "dstuser": "labtest",
+      "group": "sudo"
+    },
+    "decoder": {
+      "name": "usermod"
+    },
+    "full_log": "Dec 10 11:58:58 lab-victim usermod[13096]: add 'labtest' to group 'sudo'",
+    "id": "1796903938.536500",
+    "location": "journald",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "predecoder": {
+      "hostname": "lab-victim",
+      "program_name": "usermod",
+      "timestamp": "Dec 10 11:58:58"
+    },
+    "rule": {
+      "description": "New user added to the system and then to group sudo within 120 s.",
+      "firedtimes": 1,
+      "frequency": 2,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100100",
+      "level": 12,
+      "mail": true,
+      "mitre": {
+        "id": [
+          "T1136.001",
+          "T1098.007"
+        ],
+        "tactic": [
+          "Persistence"
+        ],
+        "technique": [
+          "Local Account"
+        ]
+      }
+    },
+    "timestamp": "2026-12-10T11:58:58.596+0000"
+  },
+  {
+    "agent": {
+      "id": "001",
+      "ip": "192.0.2.10",
+      "name": "lab-victim"
+    },
+    "data": {
+      "dstuser": "labtest",
+      "group": "sudo"
+    },
+    "decoder": {
+      "name": "usermod"
+    },
+    "full_log": "Dec 10 11:58:58 lab-victim usermod[13096]: add 'labtest' to shadow group 'sudo'",
+    "id": "1796903938.536925",
+    "location": "journald",
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "predecoder": {
+      "hostname": "lab-victim",
+      "program_name": "usermod",
+      "timestamp": "Dec 10 11:58:58"
+    },
+    "rule": {
+      "description": "New user added to the system and then to group sudo within 120 s.",
+      "firedtimes": 2,
+      "frequency": 2,
+      "groups": [
+        "local",
+        "custom"
+      ],
+      "id": "100100",
+      "level": 12,
+      "mail": true,
+      "mitre": {
+        "id": [
+          "T1136.001",
+          "T1098.007"
+        ],
+        "tactic": [
+          "Persistence"
+        ],
+        "technique": [
+          "Local Account"
+        ]
+      }
+    },
+    "timestamp": "2026-12-10T11:58:58.598+0000"
+  }
+]
