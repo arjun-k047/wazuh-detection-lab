@@ -1,0 +1,128 @@
+# Wazuh detection lab
+
+A small detection lab on Google Cloud: a Wazuh 4.14.11 server, an Ubuntu victim
+running the Wazuh agent and Suricata, and an attacker VM, all in one VPC with no
+external IP addresses. Every attack in this repository was self-generated from
+the attacker VM or on the victim, against lab machines only. The repository holds
+the custom Wazuh rules written from the results, their tests, the check scripts
+and the triage reports.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    admin["Administrator<br/>gcloud compute ssh"]
+    internet["Internet<br/>package repositories"]
+    subgraph vpc["VPC default, asia-south1-a, no external IPs"]
+        attacker["lab-attacker<br/>e2-micro, nmap"]
+        subgraph victim["lab-victim, e2-small"]
+            agent["Wazuh agent 4.14.11<br/>logs, FIM"]
+            suricata["Suricata 7.0.3<br/>ET Open, eve.json"]
+        end
+        server["wazuh-server, e2-standard-4<br/>manager, indexer, dashboard"]
+    end
+    nat["Cloud Router + Cloud NAT<br/>lab-router, lab-nat"]
+    admin -- "IAP TCP forwarding, tcp:22" --> attacker
+    admin -- "IAP SSH" --> victim
+    admin -- "IAP SSH" --> server
+    attacker -- "scans, SSH attempts, HTTP" --> victim
+    suricata -- "eve.json" --> agent
+    agent -- "1514/1515, internal only" --> server
+    vpc -- "outbound only" --> nat --> internet
+```
+
+Details: [docs/setup.md](docs/setup.md).
+
+## Baseline results
+
+Eleven tests ran against the shipped Wazuh and Suricata rules before any custom
+rule was written. Six fired and five were missed. Full table, predictions and
+latencies: [docs/attack-tests.md](docs/attack-tests.md).
+
+| Test | What was run | Result | Reason when missed |
+|---|---|---|---|
+| T1 | SSH invalid-user loop (x8) from the attacker | Fired (5710, 5712) | |
+| T2a | `nmap -sS` with the default ruleset | Missed | The `ET SCAN NMAP -sS window` signatures ship commented out in ET Open |
+| T2b | Same scan after enabling those signatures | Fired (86601) | |
+| T3 | New user added to group sudo | Fired (5901, 5902, 2947) | |
+| T4 | `sudo -u labtest whoami` | Fired (5407) | |
+| T5 | User crontab and `/etc/cron.d` file | Fired (2832) | The `/etc/cron.d` half was missed: FIM on `/etc` was scheduled, not real time |
+| T6a | Change under `/etc` with default FIM | Missed | Scheduled FIM (every 43,200 s), `/etc` not real time |
+| T6b | Same change with real-time FIM on `/etc` | Fired (550, 553, 554) | |
+| T7 | `groups; id` (account discovery) | Missed | No command-execution logging; no rule matches |
+| T8 | Clear shell history in the current shell | Missed | Shell-local, nothing written to disk; osquery not installed |
+| T9 | `hostname` | Missed | Read-only, produces no log line |
+
+## Custom rules
+
+Seven rules in [rules/local_rules.xml](rules/local_rules.xml), described with
+their tests and limits in [docs/custom-rules.md](docs/custom-rules.md).
+
+| Rule | Detects | ATT&CK |
+|---|---|---|
+| 100100 | New user added to group sudo within 120 s of creation | T1136.001, T1098.007 |
+| 100110 | Crontab replaced for a non-root user | T1053.003 |
+| 100120 | File added or changed on a persistence path (cron, systemd units, init scripts) | T1053.003, T1543.002, T1037.004 |
+| 100121 | `/etc/hosts` or `/etc/resolv.conf` modified | T1565.001 |
+| 100130 | Suricata nmap SYN scan signatures | T1046 |
+| 100131 | Suricata SSH scan signature (five SYNs to port 22 from one source) | T1046 |
+| 100200 | Noise suppression: the two Go user-agent signatures to the metadata server, set to level 0 | none |
+
+100200 removes the alerts caused by the VM guest agent polling the metadata
+server. In a 20-minute window without the rule, the victim's `eve.json` held 12
+such events and the server raised 12 alerts (rule 86601). In a 20-minute window
+with the rule, `eve.json` held 6 and the server raised 0.
+
+## Triage reports
+
+- [reports/01-ssh-bruteforce.md](reports/01-ssh-bruteforce.md)
+- [reports/02-nmap-syn-scan.md](reports/02-nmap-syn-scan.md)
+- [reports/03-new-sudo-user.md](reports/03-new-sudo-user.md)
+- [reports/04-user-crontab.md](reports/04-user-crontab.md)
+- [reports/05-initd-dpkg-new.md](reports/05-initd-dpkg-new.md)
+
+Alert evidence for each report is in [reports/evidence/](reports/evidence/).
+
+## Reproduce
+
+1. Build the VMs, Wazuh, the agent and Suricata, enable the nmap signatures and
+   real-time FIM, and deploy the rules: [docs/setup.md](docs/setup.md).
+2. Run the baseline tests: [docs/attack-tests.md](docs/attack-tests.md).
+3. Run the checks (each prints one PASS, FAIL or SKIP line per check):
+   - [checks/check_infra.sh](checks/check_infra.sh) `all`: account, VMs, firewall, NAT, Wazuh services, agent, sshd alert, repository hygiene.
+   - [checks/check_suricata.sh](checks/check_suricata.sh) `all`: HTTPS apt sources, attacker VM, Suricata, agent input, Suricata alerts.
+   - [checks/check_attacks.sh](checks/check_attacks.sh) `obs`, `expect`, `clean`: alerts in a test window, prediction comparison, test leftovers.
+   - [checks/check_rules.sh](checks/check_rules.sh) `c1` to `c5`: static rule checks, unit cases through `wazuh-logtest`, live tests, deployed-file hash, leftovers.
+   - [checks/triage.sh](checks/triage.sh): triage report fields and evidence files.
+
+Teardown: stop the three VMs after each session; at the end delete the VMs,
+`lab-nat`, `lab-router` and the project SSH key ([docs/setup.md](docs/setup.md#teardown)).
+
+## Limits
+
+- The rules were tested only against the lab's own traffic: one victim, one
+  attacker in the same VPC, and the actions listed in the docs.
+- The live tests ran once per rule; the clocks of the VMs were not compared, so
+  latencies under a second are given as "under 1 s".
+- 100120 and 100121 depend on real-time FIM on `/etc`, and 100120 also fires on
+  package upgrades that write `*.dpkg-new` files under `/etc/init.d`.
+- 100200 also silences a malicious Go client that uses the default user agent
+  against the metadata server; the event stays in `eve.json`.
+- No command auditing, so discovery commands and in-memory actions (T7 to T9)
+  stay invisible.
+
+More in [docs/custom-rules.md](docs/custom-rules.md#known-limits).
+
+## Cost
+
+About 1 USD of compute on Google Cloud Free Trial credit, estimated from the
+recorded VM hours at assumed hourly rates, not from billing data.
+
+## Note on tools
+
+Built with Claude Code and reviewed with Claude. The triage reports were written
+by the author.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
