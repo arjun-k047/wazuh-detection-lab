@@ -1,6 +1,6 @@
 # Lab setup: Wazuh server and Ubuntu agent on Google Cloud
 
-This note describes how the Day 1 lab environment is built: one Wazuh all-in-one server and one Ubuntu victim enrolled as an agent, in `asia-south1-a`.
+This note describes how the lab is built: one Wazuh all-in-one server, one Ubuntu victim enrolled as an agent and running Suricata, and one attacker VM, all in `asia-south1-a`.
 
 ## Design
 
@@ -108,15 +108,11 @@ Alerts raised for agent `lab-victim` in `/var/ossec/logs/alerts/alerts.json`:
 
 Rule 5715 (level 3, "sshd: authentication success") also appears for every IAP SSH login made to administer the VM. It is not part of the test.
 
-## Checks
+## Infrastructure checks
 
-`checks/day1.sh all` verifies the account and quota, the VMs, the firewall, the NAT and no-external-IP design, the Wazuh services, the agent enrolment and version, the package holds, the sshd alert, and that `runs/` and `docs/` hold no addresses (other than the metadata server's, 169.254.169.254) or credentials.
+`checks/check_infra.sh all` verifies the account and quota, the VMs, the firewall, the NAT and no-external-IP design, the Wazuh services, the agent enrolment and version, the package holds, the sshd alert, and that `runs/` and `docs/` hold no addresses (other than the metadata server's, 169.254.169.254) or credentials.
 
-## Teardown
-
-Stop the VMs at the end of each session (`gcloud compute instances stop wazuh-server lab-victim --zone=$ZONE`). At final teardown, delete the VMs and also `lab-nat` and `lab-router`.
-
-## Day 2 setup
+## Suricata and the attacker VM
 
 ### HTTPS apt sources
 
@@ -154,7 +150,7 @@ sudo suricata -T -c /etc/suricata/suricata.yaml -v
 sudo systemctl enable --now suricata
 ```
 
-Ruleset: 69,643 ET Open rules, 53,666 enabled, 274 enabled rules carrying `ET SCAN`. With the full ruleset loaded, MemAvailable on the 2 GB VM stayed between about 790 and 960 MB and no out-of-memory kill occurred, so the ruleset was not reduced. Loading the rules takes two to three minutes of CPU on the e2-small; an IAP SSH session held open during a restart or `suricata -T` can be dropped, so long Suricata commands are run detached.
+Ruleset as installed, before the changes below: 69,643 ET Open rules, 53,666 enabled, 274 enabled rules carrying `ET SCAN`. With the full ruleset loaded, MemAvailable on the 2 GB VM stayed between about 790 and 960 MB and no out-of-memory kill occurred, so the ruleset was not reduced. Loading the rules takes two to three minutes of CPU on the e2-small; an IAP SSH session held open during a restart or `suricata -T` can be dropped, so long Suricata commands are run detached.
 
 ### Wazuh agent input
 
@@ -171,12 +167,55 @@ Source: https://documentation.wazuh.com/current/proof-of-concept-guide/integrate
 
 ### First scan result
 
-`sudo nmap -sS -p 1-1000 -T4 <victim internal address>` from `lab-attacker`, run twice (before and after the `EXTERNAL_NET` change), produced no Suricata alert and therefore no Wazuh alert. Suricata captured the scan (about 1,000 SYN packets and 1,000 closed flows per run in `eve.json` and `stats.log`), and the agent-to-server path works: the server holds alerts in the `suricata` group for `lab-victim` (rule 86601, level 3; 9 right after the scans, 12 at the end of the session), from `ET USER_AGENTS Go HTTP Client User-Agent` and `ET INFO Go-http-client User-Agent Observed Outbound`. The cause is the ruleset: the ET Open `ET SCAN NMAP -sS window ...` signatures are commented out as published (10 of 21 nmap scan rules are enabled, none for `-sS`). Enabling them through `/etc/suricata/enable.conf` is left to the attack-table work.
+`sudo nmap -sS -p 1-1000 -T4 <victim internal address>` from `lab-attacker`, run twice (before and after the `EXTERNAL_NET` change), produced no Suricata alert and therefore no Wazuh alert. Suricata captured the scan (about 1,000 SYN packets and 1,000 closed flows per run in `eve.json` and `stats.log`), and the agent-to-server path works: the server holds alerts in the `suricata` group for `lab-victim` (rule 86601, level 3; 9 right after the scans, 12 at the end of the session), from `ET USER_AGENTS Go HTTP Client User-Agent` and `ET INFO Go-http-client User-Agent Observed Outbound`. The cause is the ruleset: the ET Open `ET SCAN NMAP -sS window ...` signatures are commented out as published (10 of 21 nmap scan rules are enabled, none for `-sS`). They were enabled as described in the next section.
 
-### Checks
+### nmap SYN scan signatures
 
-`checks/day2.sh all` verifies HTTPS-only apt sources on the three VMs (B1), the attacker VM's type, state, missing external IP and auto-shutdown (B2), Suricata's service, configuration test, rule count, `eve.json` and free memory (B3), the agent's `eve.json` input (B4), and Suricata alerts for `lab-victim` on the server (B5). Check A9 in `checks/day1.sh` counts only sshd alerts outside the `authentication_success` group.
+The four `ET SCAN NMAP -sS window` signatures (window 1024, 2048, 3072 and 4096) are enabled with one entry in `/etc/suricata/enable.conf` on `lab-victim`, followed by `suricata-update` and a Suricata restart:
 
-### Teardown additions
+```bash
+echo 're:ET SCAN NMAP -sS window' | sudo tee -a /etc/suricata/enable.conf
+sudo suricata-update
+sudo systemctl restart suricata
+```
 
-Stop `lab-attacker` with the other VMs at the end of each session. At final teardown also delete `lab-attacker` and remove the project-wide SSH key that `gcloud compute ssh` added to project metadata.
+After the update all four signatures are active (not commented out) in `/var/lib/suricata/rules/suricata.rules`.
+
+## Real-time file integrity monitoring
+
+The agent's default syscheck scans every 43,200 s. Real-time monitoring is set on `lab-victim` by adding `realtime="yes"` to the existing directories entry in the `<syscheck>` block of `/var/ossec/etc/ossec.conf`, then `sudo systemctl restart wazuh-agent`:
+
+```xml
+<directories realtime="yes">/etc,/usr/bin,/usr/sbin</directories>
+```
+
+The entry lists three paths, so all three are monitored in real time.
+
+## Custom rules deployment
+
+`rules/local_rules.xml` replaces `/var/ossec/etc/rules/local_rules.xml` on `wazuh-server`. The file is sent base64-encoded over IAP SSH, owner and mode are set to `root:wazuh` and `660`, the configuration is tested with `wazuh-analysisd -t`, and the manager is restarted only if the test passes:
+
+```bash
+B64="$(base64 -w0 rules/local_rules.xml)"
+gcloud compute ssh wazuh-server --zone=$ZONE --tunnel-through-iap --command="echo $B64 | base64 -d \
+  | sudo tee /var/ossec/etc/rules/local_rules.xml >/dev/null \
+  && sudo chown root:wazuh /var/ossec/etc/rules/local_rules.xml \
+  && sudo chmod 660 /var/ossec/etc/rules/local_rules.xml \
+  && sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager"
+```
+
+`checks/check_rules.sh c4` confirms the server file's sha256 equals the repository file, the manager is active and `wazuh-analysisd -t` exits 0. The rules are described in [custom-rules.md](custom-rules.md).
+
+## Suricata checks
+
+`checks/check_suricata.sh all` verifies HTTPS-only apt sources on the three VMs (B1), the attacker VM's type, state, missing external IP and auto-shutdown (B2), Suricata's service, configuration test, rule count, `eve.json` and free memory (B3), the agent's `eve.json` input (B4), and Suricata alerts for `lab-victim` on the server (B5). Check A9 in `checks/check_infra.sh` counts only sshd alerts outside the `authentication_success` group.
+
+## Teardown
+
+Stop the three VMs at the end of each session:
+
+```bash
+gcloud compute instances stop wazuh-server lab-victim lab-attacker --zone=$ZONE
+```
+
+At final teardown, delete the three VMs, `lab-nat` and `lab-router`, and remove the project-wide SSH key that `gcloud compute ssh` added to project metadata.

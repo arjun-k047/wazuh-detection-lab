@@ -6,11 +6,11 @@ Seven custom rules in `rules/local_rules.xml` (deployed as
 ruleset and is tested two ways:
 
 - **Unit cases** (`tests/rules/r*.cases`) run through `wazuh-logtest` on the
-  server by `checks/day3.sh c2`. The log lines are real lines from the lab's
-  earlier attack tests (for the Suricata rules, `eve.json` alert lines with
+  server by `checks/check_rules.sh c2`. The log lines are real lines from the lab's own
+  attack traffic (for the Suricata rules, `eve.json` alert lines with
   addresses replaced by documentation addresses and HTTP URLs redacted); a few
   benign variants change one value of a real line.
-- **Live test** by `checks/day3.sh c3`: the attack runs on the victim (host
+- **Live test** by `checks/check_rules.sh c3`: the attack runs on the victim (host
   rules) or from `lab-attacker` (network rules), then a benign action at least
   60 s later, or longer when a Suricata threshold window applies. The check passes only if the custom rule
   id is alerted for the victim within [start, end + 20 s] of the attack and not
@@ -74,7 +74,7 @@ regex in 100110, a wrong expected rule id, a rules file whose hash differs from
 the deployed one); each break made its check fail. The Suricata rules were
 broken the same way: 100130 narrowed to window 1024, 100131 without its end
 anchor, 100200 with its address unanchored and unescaped, and 100200 without the
-`dest_ip` condition. Each break made `checks/day3.sh c2` fail.
+`dest_ip` condition. Each break made `checks/check_rules.sh c2` fail.
 
 ## Metadata-server noise before and after 100200
 
