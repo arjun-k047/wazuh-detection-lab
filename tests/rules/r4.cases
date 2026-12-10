@@ -1,0 +1,9 @@
+# R4 100121: checksum changed (550) on /etc/hosts or /etc/resolv.conf.
+# Live only, for the same reason as R3 (wazuh-logtest cannot decode an agent syscheck event).
+
+case: r4-live-only
+type: live-only
+note: positive = marker line appended to /etc/hosts; benign = line appended to /etc/labtest-benign.conf
+end
+
+live_id: 100121

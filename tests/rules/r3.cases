@@ -1,0 +1,11 @@
+# R3 100120: file added (554) or checksum changed (550) on a persistence path.
+# Live only: wazuh-logtest decodes text log lines, and an agent syscheck event fed as text matches no
+# decoder ("No decoder matched"), so no unit case is written.
+# The live test checks the syscheck alert's path (rule field "file", alert field syscheck.path).
+
+case: r3-live-only
+type: live-only
+note: positive = /etc/cron.d/labtest created; benign = /etc/labtest-benign.conf created
+end
+
+live_id: 100120

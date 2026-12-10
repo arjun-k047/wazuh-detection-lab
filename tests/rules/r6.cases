@@ -1,0 +1,31 @@
+# R6 100131: Suricata alert (86601) whose signature is exactly "ET SCAN Potential SSH Scan".
+# Lines are real lab-victim eve.json alert lines, sanitised on the victim: victim 192.0.2.10, attacker 192.0.2.20,
+# other addresses 192.0.2.99, metadata server kept, http urls replaced with /redacted. Lines marked "derived" change one value of a real line.
+# Format: blocks from "case:" to "end"; "log:" lines are fed in order to one wazuh-logtest session.
+
+case: r6-positive-ssh-scan
+type: positive
+# eight SSH attempts from lab-attacker: SSH Scan alert (sid 2001219)
+log: {"timestamp":"2026-12-10T10:53:09.879186+0000","flow_id":1524279518778071,"in_iface":"ens4","event_type":"alert","src_ip":"192.0.2.20","src_port":59434,"dest_ip":"192.0.2.10","dest_port":22,"proto":"TCP","pkt_src":"wire/pcap","alert":{"action":"allowed","gid":1,"signature_id":2001219,"rev":20,"signature":"ET SCAN Potential SSH Scan","category":"Attempted Information Leak","severity":2,"metadata":{"confidence":["Medium"],"created_at":["2010_07_30"],"signature_severity":["Informational"],"updated_at":["2019_07_26"]}},"direction":"to_server","flow":{"pkts_toserver":1,"pkts_toclient":0,"bytes_toserver":74,"bytes_toclient":0,"start":"2026-12-10T10:53:09.879186+0000","src_ip":"192.0.2.20","dest_ip":"192.0.2.10","src_port":59434,"dest_port":22}}
+expect_id: 100131
+expect_level: 8
+expect_mitre: T1046
+end
+
+case: r6-benign-ssh-scan-outbound
+type: benign
+# same packet as the positive case: SSH Scan OUTBOUND alert (sid 2003068)
+log: {"timestamp":"2026-12-10T10:53:09.879186+0000","flow_id":1524279518778071,"in_iface":"ens4","event_type":"alert","src_ip":"192.0.2.20","src_port":59434,"dest_ip":"192.0.2.10","dest_port":22,"proto":"TCP","pkt_src":"wire/pcap","alert":{"action":"allowed","gid":1,"signature_id":2003068,"rev":7,"signature":"ET SCAN Potential SSH Scan OUTBOUND","category":"Attempted Information Leak","severity":2,"metadata":{"confidence":["Medium"],"created_at":["2010_07_30"],"signature_severity":["Informational"],"updated_at":["2019_07_26"]}},"direction":"to_server","flow":{"pkts_toserver":1,"pkts_toclient":0,"bytes_toserver":74,"bytes_toclient":0,"start":"2026-12-10T10:53:09.879186+0000","src_ip":"192.0.2.20","dest_ip":"192.0.2.10","src_port":59434,"dest_port":22}}
+expect_base: 86601
+expect_not: 100131
+end
+
+case: r6-benign-nmap-syn
+type: benign
+# nmap -sS scan from lab-attacker: NMAP window 1024 alert (sid 2009582); 100130 fires, not 100131
+log: {"timestamp":"2026-12-10T10:52:58.331420+0000","flow_id":579016779167316,"in_iface":"ens4","event_type":"alert","src_ip":"192.0.2.20","src_port":46078,"dest_ip":"192.0.2.10","dest_port":443,"proto":"TCP","pkt_src":"wire/pcap","alert":{"action":"allowed","gid":1,"signature_id":2009582,"rev":3,"signature":"ET SCAN NMAP -sS window 1024","category":"Attempted Information Leak","severity":2,"metadata":{"confidence":["Low"],"created_at":["2010_07_30"],"signature_severity":["Informational"],"updated_at":["2019_07_26"]}},"direction":"to_server","flow":{"pkts_toserver":1,"pkts_toclient":0,"bytes_toserver":58,"bytes_toclient":0,"start":"2026-12-10T10:52:58.331420+0000","src_ip":"192.0.2.20","dest_ip":"192.0.2.10","src_port":46078,"dest_port":443}}
+expect_base: 100130
+expect_not: 100131
+end
+
+live_id: 100131

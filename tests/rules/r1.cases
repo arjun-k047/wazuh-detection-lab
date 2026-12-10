@@ -1,0 +1,41 @@
+# R1 100100: user added to group sudo (2947) after a new user (5902) on the same agent within 120 s.
+# Log lines are real useradd and usermod lines (alerts.json full_log) from the account-creation attack test; lines marked "derived" change one value of a real line.
+# Format: blocks from "case:" to "end"; "log:" lines are fed in order to one wazuh-logtest session,
+# "sleep: N" waits N seconds between lines.
+
+case: r1-positive-new-user-then-sudo
+type: positive
+log: Dec 09 15:21:57 lab-victim useradd[3909]: new user: name=labtest, UID=1002, GID=1003, home=/home/labtest, shell=/bin/sh, from=none
+log: Dec 09 15:21:57 lab-victim usermod[3918]: add 'labtest' to group 'sudo'
+expect_id: 100100
+expect_level: 12
+expect_mitre: T1098.007,T1136.001
+end
+
+case: r1-benign-sudo-add-without-new-user
+type: benign
+log: Dec 09 15:21:57 lab-victim usermod[3918]: add 'labtest' to group 'sudo'
+expect_base: 2947
+expect_not: 100100
+end
+
+case: r1-benign-new-user-then-other-group
+type: benign
+# derived: group 'sudo' replaced by 'users'
+log: Dec 09 15:21:57 lab-victim useradd[3909]: new user: name=labtest, UID=1002, GID=1003, home=/home/labtest, shell=/bin/sh, from=none
+log: Dec 09 15:21:57 lab-victim usermod[3918]: add 'labtest' to group 'users'
+expect_base: 2946
+expect_not: 100100
+end
+
+case: r1-benign-sudo-add-after-timeframe
+type: benign
+# same two lines with 150 s between them, past the 120 s timeframe
+log: Dec 09 15:21:57 lab-victim useradd[3909]: new user: name=labtest, UID=1002, GID=1003, home=/home/labtest, shell=/bin/sh, from=none
+sleep: 150
+log: Dec 09 15:21:57 lab-victim usermod[3918]: add 'labtest' to group 'sudo'
+expect_base: 2947
+expect_not: 100100
+end
+
+live_id: 100100

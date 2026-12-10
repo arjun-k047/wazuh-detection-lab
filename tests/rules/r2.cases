@@ -1,0 +1,29 @@
+# R2 100110: crontab replaced for a user other than root (child of 2832).
+# The positive line is a real crontab line (alerts.json full_log) from the crontab attack test; the root line is derived from it.
+
+case: r2-positive-labtest-crontab-replaced
+type: positive
+log: Dec 09 15:22:26 lab-victim crontab[4043]: (root) REPLACE (labtest)
+expect_id: 100110
+expect_level: 8
+expect_mitre: T1053.003
+end
+
+case: r2-benign-root-crontab-replaced
+type: benign
+# derived: target user labtest replaced by root; stays with 2833
+log: Dec 09 15:22:26 lab-victim crontab[4043]: (root) REPLACE (root)
+expect_base: 2833
+expect_not: 100110
+end
+
+case: r2-positive-user-name-starting-with-root
+type: positive
+# derived: a target user whose name only starts with "root" is not root's crontab
+log: Dec 09 15:22:26 lab-victim crontab[4043]: (root) REPLACE (rootkit)
+expect_id: 100110
+expect_level: 8
+expect_mitre: T1053.003
+end
+
+live_id: 100110
