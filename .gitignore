@@ -1,0 +1,8 @@
+runs/
+*.tar
+*.log
+!reports/evidence/*.log
+*.pem
+*.key
+.env*
+wazuh-passwords*
