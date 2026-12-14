@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="712" viewBox="0 0 850 712" role="img" aria-labelledby="alert-path-title alert-path-desc">
+  <title id="alert-path-title">How an action becomes a Wazuh alert</title>
+  <desc id="alert-path-desc">Three example actions, each recorded on lab-victim by Suricata, the system log or file integrity monitoring, sent by the Wazuh agent to wazuh-server, matched against rules and raised as alerts 100130, 100100 and 100120.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #4f5d75; font-size: 13px; }
+    .name { fill: #2d3142; font-size: 15px; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+    .mid { text-anchor: middle; }
+    .accent { fill: #bf4520; }
+    .box { fill: #ffffff; stroke: #4f5d75; }
+    .zone { fill: #ececec; stroke: #bfc0c0; }
+    .flow { fill: none; stroke: #4f5d75; stroke-width: 1.5; }
+    .alert { stroke: #bf4520; }
+  </style>
+  <rect width="850" height="712" fill="#f5f5f5"/>
+
+  <!-- Machines -->
+  <rect class="zone" x="12" y="136" width="826" height="260" rx="8"/>
+  <rect class="zone" x="12" y="436" width="826" height="260" rx="8"/>
+
+  <!-- Flow -->
+  <line class="flow" x1="236" y1="112" x2="236" y2="160" marker-end="url(#arrow)"/>
+  <line class="flow" x1="476" y1="112" x2="476" y2="160" marker-end="url(#arrow)"/>
+  <line class="flow" x1="716" y1="112" x2="716" y2="160" marker-end="url(#arrow)"/>
+  <line class="flow" x1="236" y1="256" x2="236" y2="308" marker-end="url(#arrow)"/>
+  <line class="flow" x1="476" y1="256" x2="476" y2="308" marker-end="url(#arrow)"/>
+  <line class="flow" x1="716" y1="256" x2="716" y2="308" marker-end="url(#arrow)"/>
+  <line class="flow" x1="476" y1="380" x2="476" y2="460" marker-end="url(#arrow)"/>
+  <line class="flow alert" x1="236" y1="532" x2="236" y2="584" marker-end="url(#arrow-accent)"/>
+  <line class="flow alert" x1="476" y1="532" x2="476" y2="584" marker-end="url(#arrow-accent)"/>
+  <line class="flow alert" x1="716" y1="532" x2="716" y2="584" marker-end="url(#arrow-accent)"/>
+  <text x="488" y="421">events, ports 1514 and 1515, inside the VPC</text>
+
+  <!-- Row labels -->
+  <text x="20" y="73">1. Action</text>
+  <text class="name" x="20" y="164">lab-victim</text>
+  <text x="20" y="213">2. Recorded</text>
+  <text x="20" y="349">3. Collected</text>
+  <text class="name" x="20" y="464">wazuh-server</text>
+  <text x="20" y="501">4. Matched</text>
+  <text x="20" y="637">5. Alert</text>
+
+  <!-- 1. Actions -->
+  <rect class="box" x="128" y="24" width="216" height="88" rx="6"/>
+  <text class="name mid" x="236" y="50">SYN scan</text>
+  <text class="mid" x="236" y="71">from lab-attacker</text>
+  <text class="mono mid" x="236" y="95">nmap -sS</text>
+  <rect class="box" x="368" y="24" width="216" height="88" rx="6"/>
+  <text class="name mid" x="476" y="50">New user given sudo</text>
+  <text class="mid" x="476" y="71">on lab-victim</text>
+  <text class="mono mid" x="476" y="95">useradd, usermod</text>
+  <rect class="box" x="608" y="24" width="216" height="88" rx="6"/>
+  <text class="name mid" x="716" y="50">New cron file</text>
+  <text class="mid" x="716" y="71">on lab-victim</text>
+  <text class="mono mid" x="716" y="95">/etc/cron.d/labtest</text>
+
+  <!-- 2. Records -->
+  <rect class="box" x="128" y="160" width="216" height="96" rx="6"/>
+  <text class="name mid" x="236" y="188">Suricata</text>
+  <text class="mid" x="236" y="210">matches network signatures</text>
+  <text class="mono mid" x="236" y="236">eve.json</text>
+  <rect class="box" x="368" y="160" width="216" height="96" rx="6"/>
+  <text class="name mid" x="476" y="188">System log</text>
+  <text class="mid" x="476" y="210">records account changes</text>
+  <text class="mono mid" x="476" y="236">journald</text>
+  <rect class="box" x="608" y="160" width="216" height="96" rx="6"/>
+  <text class="name mid" x="716" y="188">File integrity monitoring</text>
+  <text class="mid" x="716" y="210">watches /etc in real time</text>
+  <text class="mono mid" x="716" y="236">syscheck, in the agent</text>
+
+  <!-- 3. Agent -->
+  <rect class="box" x="128" y="308" width="696" height="72" rx="6"/>
+  <text class="name mid" x="476" y="338">Wazuh agent</text>
+  <text class="mid" x="476" y="361">collects all three and sends them to the server</text>
+
+  <!-- 4. Manager -->
+  <rect class="box" x="128" y="460" width="696" height="72" rx="6"/>
+  <text class="name mid" x="476" y="490">Wazuh manager</text>
+  <text class="mid" x="476" y="513">a shipped rule matches first, then the custom rule built on it</text>
+
+  <!-- 5. Alerts -->
+  <rect x="128" y="584" width="696" height="96" rx="6" fill="#ffffff" stroke="#bf4520" stroke-width="1.5"/>
+  <line x1="356" y1="600" x2="356" y2="664" stroke="#bfc0c0"/>
+  <line x1="596" y1="600" x2="596" y2="664" stroke="#bfc0c0"/>
+  <text class="name accent mid" x="236" y="612">Rule 100130, level 8</text>
+  <text class="mid" x="236" y="634">nmap SYN scan</text>
+  <text class="mono mid" x="236" y="660">built on 86601</text>
+  <text class="name accent mid" x="476" y="612">Rule 100100, level 12</text>
+  <text class="mid" x="476" y="634">new user added to group sudo</text>
+  <text class="mono mid" x="476" y="660">built on 5902 and 2947</text>
+  <text class="name accent mid" x="716" y="612">Rule 100120, level 10</text>
+  <text class="mid" x="716" y="634">file on a persistence path</text>
+  <text class="mono mid" x="716" y="660">built on 554 or 550</text>
+</svg>

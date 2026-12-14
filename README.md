@@ -9,27 +9,15 @@ and the triage reports.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    admin["Administrator<br/>gcloud compute ssh"]
-    internet["Internet<br/>package repositories"]
-    subgraph vpc["VPC default, asia-south1-a, no external IPs"]
-        attacker["lab-attacker<br/>e2-micro, nmap"]
-        subgraph victim["lab-victim, e2-small"]
-            agent["Wazuh agent 4.14.11<br/>logs, FIM"]
-            suricata["Suricata 7.0.3<br/>ET Open, eve.json"]
-        end
-        server["wazuh-server, e2-standard-4<br/>manager, indexer, dashboard"]
-    end
-    nat["Cloud Router + Cloud NAT<br/>lab-router, lab-nat"]
-    admin -- "IAP TCP forwarding, tcp:22" --> attacker
-    admin -- "IAP SSH" --> victim
-    admin -- "IAP SSH" --> server
-    attacker -- "scans, SSH attempts, HTTP" --> victim
-    suricata -- "eve.json" --> agent
-    agent -- "1514/1515, internal only" --> server
-    vpc -- "outbound only" --> nat --> internet
-```
+An action is recorded on the victim, collected by the Wazuh agent and matched
+against rules on the server. Three of the seven custom rules, from action to alert:
+
+![Diagram: a SYN scan from lab-attacker is matched by Suricata, a new user given sudo is written to the system log, and a new cron file is seen by file integrity monitoring, all on lab-victim. The Wazuh agent sends all three to the Wazuh manager on wazuh-server, which raises alerts 100130 (level 8), 100100 (level 12) and 100120 (level 10).](docs/diagrams/alert-path.svg)
+
+The three VMs share one VPC network. Administrators reach them through
+Identity-Aware Proxy (IAP), and they reach the internet through Cloud NAT:
+
+![Diagram: the administrator connects through IAP by SSH on tcp:22 to lab-attacker, lab-victim and wazuh-server, which have no external IP addresses. lab-attacker sends scans and SSH attempts to lab-victim, lab-victim sends agent events to wazuh-server on ports 1514 and 1515, and all three VMs reach package repositories outbound only through Cloud NAT.](docs/diagrams/network.svg)
 
 Details: [docs/setup.md](docs/setup.md).
 
