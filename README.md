@@ -124,11 +124,6 @@ Teardown: stop the three VMs after each session; at the end delete the VMs,
 
 More in [docs/custom-rules.md](docs/custom-rules.md#known-limits).
 
-## Cost
-
-About 1 USD of compute on Google Cloud Free Trial credit, estimated from the
-recorded VM hours at assumed hourly rates, not from billing data.
-
 ## Note on tools
 
 Built with Claude Code and reviewed with Claude. The triage reports were drafted
