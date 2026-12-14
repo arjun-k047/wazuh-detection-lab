@@ -5,7 +5,7 @@ This note describes how the lab is built: one Wazuh all-in-one server, one Ubunt
 ## Design
 
 - **No external IPs on VMs.** The organization policy `constraints/compute.vmExternalIpAccess` forbids external IP addresses on VM instances. All three VMs (`wazuh-server`, `lab-victim` and `lab-attacker`) are created with `--no-address`.
-- **Outbound internet through Cloud NAT.** All three VMs reach package repositories through a Cloud Router (`lab-router`) and Cloud NAT gateway (`lab-nat`) in `asia-south1`. NAT allows outbound connections only. Nothing on the internet can open a connection to the VMs.
+- **Outbound internet through Cloud NAT.** All three VMs reach package repositories through a Cloud Router (`lab-router`) and Cloud NAT gateway (`lab-nat`) in `asia-south1`. NAT allows outbound connections only. SSH through IAP is the only way in from outside.
 - **Access only through IAP.** Administrative SSH goes through Identity-Aware Proxy TCP forwarding (`gcloud compute ssh --tunnel-through-iap`). The only SSH firewall rule admits Google's IAP range. The default `default-allow-ssh` rule is deleted.
 - **Auto-shutdown.** Each VM has a startup script that powers it off 300 minutes after boot. This limits cost if a session is left running.
 

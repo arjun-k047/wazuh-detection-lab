@@ -12,12 +12,18 @@ and the triage reports.
 An action is recorded on the victim, collected by the Wazuh agent and matched
 against rules on the server. Three of the seven custom rules, from action to alert:
 
-![Diagram: a SYN scan from lab-attacker is matched by Suricata, a new user given sudo is written to the system log, and a new cron file is seen by file integrity monitoring, all on lab-victim. The Wazuh agent sends all three to the Wazuh manager on wazuh-server, which raises alerts 100130 (level 8), 100100 (level 12) and 100120 (level 10).](docs/diagrams/alert-path.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/alert-path-dark.svg">
+  <img alt="Diagram: a SYN scan from lab-attacker is matched by Suricata, a new user given sudo is written to the system log, and a new cron file is seen by file integrity monitoring, all on lab-victim. The Wazuh agent sends all three to the Wazuh manager on wazuh-server, which raises alerts 100130 (level 8), 100100 (level 12) and 100120 (level 10)." src="docs/diagrams/alert-path.svg">
+</picture>
 
 The three VMs share one VPC network. Administrators reach them through
 Identity-Aware Proxy (IAP), and they reach the internet through Cloud NAT:
 
-![Diagram: the administrator connects through IAP by SSH on tcp:22 to lab-attacker, lab-victim and wazuh-server, which have no external IP addresses. lab-attacker sends scans and SSH attempts to lab-victim, lab-victim sends agent events to wazuh-server on ports 1514 and 1515, and all three VMs reach package repositories outbound only through Cloud NAT.](docs/diagrams/network.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/network-dark.svg">
+  <img alt="Diagram: the administrator connects through IAP by SSH on tcp:22 to lab-attacker, lab-victim and wazuh-server, which have no external IP addresses. lab-attacker sends scans and SSH attempts to lab-victim, lab-victim sends agent events to wazuh-server on ports 1514 and 1515, and all three VMs reach package repositories outbound only through Cloud NAT." src="docs/diagrams/network.svg">
+</picture>
 
 Details: [docs/setup.md](docs/setup.md).
 
