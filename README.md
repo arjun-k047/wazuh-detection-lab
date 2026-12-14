@@ -83,6 +83,8 @@ with the rule, `eve.json` held 6 and the server raised 0.
 
 Alert evidence for each report is in [reports/evidence/](reports/evidence/).
 
+Verdicts: true positive means the behaviour happened without authorisation; benign true positive means it happened and was authorised or expected; false positive means it did not happen.
+
 ## Reproduce
 
 1. Build the VMs, Wazuh, the agent and Suricata, enable the nmap signatures and
@@ -129,8 +131,8 @@ recorded VM hours at assumed hourly rates, not from billing data.
 
 ## Note on tools
 
-Built with Claude Code and reviewed with Claude. The triage reports were written
-by the author.
+Built with Claude Code and reviewed with Claude. The triage reports were drafted
+with Claude Code from the sanitised evidence and reviewed by the author.
 
 ## Licence
 
