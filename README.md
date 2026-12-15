@@ -1,5 +1,7 @@
 # Wazuh detection lab
 
+Status: v1 complete (15 December 2026)
+
 A small detection lab on Google Cloud: a Wazuh 4.14.11 server, an Ubuntu victim
 running the Wazuh agent and Suricata, and an attacker VM, all in one VPC with no
 external IP addresses. Every attack in this repository was self-generated from
@@ -78,6 +80,26 @@ with the rule, `eve.json` held 6 and the server raised 0.
 Alert evidence for each report is in [reports/evidence/](reports/evidence/).
 
 Verdicts: true positive means the behaviour happened without authorisation; benign true positive means it happened and was authorised or expected; false positive means it did not happen.
+
+## Dashboard screenshots
+
+Alerts from the 9 and 10 December 2026 attack runs, shown in the Wazuh dashboard; addresses are masked.
+
+![Wazuh Threat Hunting dashboard for 9 to 10 December 2026: alert totals, alert level evolution, top MITRE ATT&CK techniques and top agents](docs/screenshots/02-threat-hunting.png)
+
+Threat Hunting: 6,139 alerts across both days, by level, technique and agent.
+
+![Wazuh MITRE ATT&CK dashboard for 9 to 10 December 2026: alerts over time by technique, top tactics, and tactics and techniques by agent](docs/screenshots/03-mitre-attack.png)
+
+MITRE ATT&CK: the same alerts mapped to tactics and techniques.
+
+![Wazuh events table filtered to rule IDs 100100, 100110, 100120, 100121, 100130 and 100131, listing timestamp, agent, description, level and rule ID](docs/screenshots/04-custom-rules-events.png)
+
+Custom rules: 28 alerts from the six detection rules in this repository.
+
+![Wazuh file integrity monitoring events for paths under /etc on lab-victim, listing path, event type, description, level and rule ID](docs/screenshots/05-fim-integrity-etc.png)
+
+File integrity monitoring: 827 events for paths under `/etc`.
 
 ## Reproduce
 
